@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GreenLeaf App</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --green:#1db954;--green2:#15a046;--green3:#0d7a35;
+  --dark:#0a0f0c;--card:#111a14;--card2:#162019;
+  --surface:#1c2b1f;--surface2:#223326;
+  --text:#f0faf2;--text2:#8aad90;--text3:#4d7554;
+  --border:rgba(29,185,84,0.12);--border2:rgba(29,185,84,0.25);
+  --glow:0 0 20px rgba(29,185,84,0.35);
+  --radius:20px;--radius-sm:12px;--radius-xs:8px;
+}
+html,body{height:100%;background:#1a1a2e;display:flex;align-items:center;justify-content:center;font-family:'Nunito',sans-serif;}
+
+/* PHONE FRAME */
+.phone-wrap{
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  gap:2rem;flex-wrap:wrap;padding:2rem;
+}
+.phone{
+  width:375px;height:812px;
+  background:var(--dark);border-radius:50px;
+  overflow:hidden;position:relative;
+  box-shadow:0 0 0 8px #1a1a1a,0 0 0 10px #222,0 40px 80px rgba(0,0,0,0.8),0 0 60px rgba(29,185,84,0.08);
+  display:flex;flex-direction:column;
+}
+.status-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px 8px;flex-shrink:0;
+}
+.status-time{font-size:15px;font-weight:700;color:var(--text);}
+.status-icons{display:flex;gap:6px;align-items:center;}
+.status-icons svg{width:16px;height:16px;fill:var(--text);}
+.notch{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:120px;height:30px;background:#000;
+  border-radius:0 0 20px 20px;z-index:10;
+}
+
+/* SCREENS */
+.screen{
+  flex:1;overflow:hidden;position:relative;
+  display:none;flex-direction:column;
+}
+.screen.active{display:flex;}
+
+/* BOTTOM NAV */
+.bottom-nav{
+  display:flex;align-items:center;justify-content:space-around;
+  padding:12px 0 24px;background:rgba(10,15,12,0.95);
+  backdrop-filter:blur(20px);border-top:1px solid var(--border);
+  flex-shrink:0;
+}
+.nav-item{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  cursor:pointer;transition:all 0.2s;padding:4px 16px;border-radius:12px;
+}
+.nav-item:active{transform:scale(0.9);}
+.nav-icon{width:24px;height:24px;stroke:var(--text3);fill:none;stroke-width:1.8;stroke-linecap:round;transition:all 0.3s;}
+.nav-label{font-size:10px;color:var(--text3);font-weight:600;transition:all 0.3s;letter-spacing:0.03em;}
+.nav-item.active .nav-icon{stroke:var(--green);}
+.nav-item.active .nav-label{color:var(--green);}
+
+/* SCROLL CONTENT */
+.scroll-content{flex:1;overflow-y:auto;overflow-x:hidden;}
+.scroll-content::-webkit-scrollbar{display:none;}
+
+/* ═══════════ HOME SCREEN ═══════════ */
+.home-header{
+  padding:20px 20px 0;
+  background:linear-gradient(180deg,rgba(13,122,53,0.3) 0%,transparent 100%);
+}
+.home-greeting{font-size:13px;color:var(--text2);font-weight:500;}
+.home-name{font-family:'Playfair Display',serif;font-size:26px;color:var(--text);font-weight:700;margin-top:2px;}
+.home-name span{color:var(--green);}
+.notif-btn{
+  position:absolute;top:20px;right:20px;
+  width:40px;height:40px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.notif-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 8px var(--green);}
+
+/* Hero plant card */
+.hero-card{
+  margin:16px;border-radius:var(--radius);overflow:hidden;
+  background:linear-gradient(135deg,#0d3320 0%,#1a5c35 50%,#0f4a28 100%);
+  padding:20px;position:relative;min-height:160px;
+  cursor:pointer;transition:transform 0.2s;
+}
+.hero-card:active{transform:scale(0.98);}
+.hero-card-leaf{
+  position:absolute;right:-10px;bottom:-10px;
+  font-size:100px;opacity:0.25;
+  animation:floatLeaf 4s ease-in-out infinite;
+  user-select:none;
+}
+.hero-status{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(29,185,84,0.2);border:1px solid rgba(29,185,84,0.3);
+  padding:4px 10px;border-radius:50px;font-size:11px;color:var(--green);font-weight:600;
+}
+.hero-pulse{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite;box-shadow:0 0 6px var(--green);}
+.hero-card h2{font-family:'Playfair Display',serif;font-size:22px;color:white;margin:10px 0 4px;font-weight:700;}
+.hero-card p{font-size:12px;color:rgba(255,255,255,0.65);max-width:180px;}
+.hero-metrics{display:flex;gap:16px;margin-top:16px;}
+.hero-metric{text-align:center;}
+.hero-metric-val{font-size:16px;font-weight:700;color:white;}
+.hero-metric-label{font-size:10px;color:rgba(255,255,255,0.5);margin-top:2px;}
+
+/* Quick actions */
+.section-title-row{display:flex;align-items:center;justify-content:space-between;padding:0 20px;margin-bottom:12px;}
+.section-title-row h3{font-size:16px;font-weight:700;color:var(--text);}
+.see-all{font-size:12px;color:var(--green);font-weight:600;cursor:pointer;}
+.quick-actions{display:flex;gap:10px;padding:0 20px;overflow-x:auto;padding-bottom:4px;}
+.quick-actions::-webkit-scrollbar{display:none;}
+.qa-btn{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:14px 18px;cursor:pointer;
+  flex-shrink:0;transition:all 0.2s;
+}
+.qa-btn:active{transform:scale(0.93);background:var(--surface);}
+.qa-icon{font-size:22px;}
+.qa-label{font-size:11px;color:var(--text2);font-weight:600;white-space:nowrap;}
+
+/* Plant cards horizontal */
+.plants-row{display:flex;gap:12px;padding:0 20px;overflow-x:auto;padding-bottom:4px;}
+.plants-row::-webkit-scrollbar{display:none;}
+.plant-mini{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:18px;padding:14px;flex-shrink:0;width:130px;
+  cursor:pointer;transition:all 0.25s;
+}
+.plant-mini:active{transform:scale(0.95);}
+.plant-mini-emoji{font-size:32px;margin-bottom:8px;display:block;text-align:center;}
+.plant-mini-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;}
+.plant-mini-type{font-size:11px;color:var(--text2);}
+.plant-mini-bar{height:4px;background:rgba(29,185,84,0.15);border-radius:50px;margin-top:10px;overflow:hidden;}
+.plant-mini-fill{height:100%;border-radius:50px;background:linear-gradient(to right,var(--green3),var(--green));}
+
+/* Alert card */
+.alert-card{
+  margin:0 20px;background:linear-gradient(135deg,rgba(29,185,84,0.08),rgba(13,122,53,0.12));
+  border:1px solid var(--border2);border-radius:16px;padding:14px 16px;
+  display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.2s;
+}
+.alert-card:active{transform:scale(0.98);}
+.alert-icon{font-size:24px;}
+.alert-text h4{font-size:13px;font-weight:700;color:var(--text);}
+.alert-text p{font-size:11px;color:var(--text2);margin-top:2px;}
+.alert-arrow{margin-left:auto;color:var(--green);font-size:18px;}
+
+/* ═══════════ MY PLANTS SCREEN ═══════════ */
+.plants-header{padding:20px 20px 12px;}
+.plants-header h2{font-family:'Playfair Display',serif;font-size:26px;color:var(--text);font-weight:700;}
+.plants-header p{font-size:13px;color:var(--text2);margin-top:4px;}
+.search-bar{
+  margin:0 20px 16px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:12px 16px;
+  display:flex;align-items:center;gap:10px;
+}
+.search-bar input{background:none;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;color:var(--text);flex:1;}
+.search-bar input::placeholder{color:var(--text3);}
+.search-icon{color:var(--text3);font-size:16px;}
+.filter-tabs{display:flex;gap:8px;padding:0 20px;overflow-x:auto;margin-bottom:16px;}
+.filter-tabs::-webkit-scrollbar{display:none;}
+.filter-tab{
+  padding:6px 14px;border-radius:50px;font-size:12px;font-weight:600;
+  cursor:pointer;transition:all 0.2s;white-space:nowrap;border:1px solid var(--border);
+  color:var(--text2);background:transparent;font-family:'Nunito',sans-serif;
+}
+.filter-tab.active{background:var(--green);color:var(--dark);border-color:var(--green);}
+.plant-list{display:flex;flex-direction:column;gap:12px;padding:0 20px 20px;}
+.plant-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:18px;padding:16px;
+  display:flex;align-items:center;gap:14px;
+  cursor:pointer;transition:all 0.25s;
+}
+.plant-card:active{transform:scale(0.97);background:var(--surface);}
+.plant-avatar{
+  width:56px;height:56px;border-radius:16px;
+  background:linear-gradient(135deg,var(--surface),var(--surface2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;flex-shrink:0;border:1px solid var(--border);
+}
+.plant-info{flex:1;}
+.plant-name{font-size:15px;font-weight:700;color:var(--text);}
+.plant-species{font-size:11px;color:var(--text2);margin-top:2px;font-style:italic;}
+.plant-stats{display:flex;gap:10px;margin-top:8px;}
+.plant-stat{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text2);}
+.stat-dot{width:6px;height:6px;border-radius:50%;}
+.plant-health{text-align:right;}
+.health-score{font-size:18px;font-weight:700;color:var(--green);}
+.health-label{font-size:10px;color:var(--text3);}
+
+/* Add plant FAB */
+.fab{
+  position:absolute;bottom:80px;right:20px;
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,var(--green),var(--green2));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--glow),0 8px 24px rgba(0,0,0,0.4);
+  cursor:pointer;transition:all 0.2s;font-size:24px;color:white;
+  border:none;
+}
+.fab:active{transform:scale(0.9);}
+
+/* ═══════════ DASHBOARD SCREEN ═══════════ */
+.dash-header{padding:20px 20px 12px;}
+.dash-header h2{font-family:'Playfair Display',serif;font-size:26px;color:var(--text);font-weight:700;}
+.dash-header p{font-size:13px;color:var(--text2);margin-top:4px;}
+.sensor-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px;margin-bottom:16px;}
+.sensor-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:18px;padding:16px;
+  transition:all 0.2s;cursor:pointer;
+}
+.sensor-card:active{transform:scale(0.96);}
+.sensor-icon{font-size:22px;margin-bottom:8px;}
+.sensor-label{font-size:11px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;}
+.sensor-val{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;margin:4px 0;}
+.sensor-val.good{color:var(--green);}
+.sensor-val.warn{color:#f59e0b;}
+.sensor-val.low{color:#ef4444;}
+.sensor-unit{font-size:14px;font-weight:400;color:var(--text2);}
+.sensor-status{font-size:11px;margin-top:4px;font-weight:600;}
+.sensor-status.good{color:var(--green);}
+.sensor-status.warn{color:#f59e0b;}
+.sensor-bar{height:4px;background:rgba(255,255,255,0.06);border-radius:50px;margin-top:10px;overflow:hidden;}
+.sensor-fill{height:100%;border-radius:50px;transition:width 1s ease;}
+.sensor-fill.good{background:linear-gradient(to right,var(--green3),var(--green));}
+.sensor-fill.warn{background:linear-gradient(to right,#d97706,#f59e0b);}
+.sensor-fill.low{background:linear-gradient(to right,#b91c1c,#ef4444);}
+
+/* Chart */
+.chart-card{
+  margin:0 20px 16px;background:var(--card);border:1px solid var(--border);
+  border-radius:18px;padding:16px;
+}
+.chart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.chart-title{font-size:14px;font-weight:700;color:var(--text);}
+.chart-period{display:flex;gap:4px;}
+.cp-btn{padding:4px 10px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;border:none;font-family:'Nunito',sans-serif;background:transparent;color:var(--text2);transition:all 0.2s;}
+.cp-btn.active{background:var(--green);color:var(--dark);}
+.mini-chart{height:80px;display:flex;align-items:flex-end;gap:6px;padding-top:8px;}
+.mc-bar{border-radius:4px 4px 0 0;flex:1;transition:all 0.5s ease;min-height:4px;}
+.mc-bar.active-bar{background:var(--green);box-shadow:0 0 8px rgba(29,185,84,0.4);}
+.mc-bar.inactive-bar{background:var(--surface2);}
+
+/* Plant health rings */
+.health-rings{display:flex;gap:10px;padding:0 20px;overflow-x:auto;margin-bottom:16px;}
+.health-rings::-webkit-scrollbar{display:none;}
+.health-ring-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:14px;flex-shrink:0;text-align:center;width:100px;
+}
+.ring-container{position:relative;width:60px;height:60px;margin:0 auto 8px;}
+.ring-svg{transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:rgba(255,255,255,0.06);stroke-width:5;}
+.ring-fill{fill:none;stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset 1s ease;}
+.ring-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--text);}
+.ring-name{font-size:11px;color:var(--text2);font-weight:600;}
+
+/* ═══════════ VACATION SCREEN ═══════════ */
+.vac-header{padding:20px 20px 12px;}
+.vac-header h2{font-family:'Playfair Display',serif;font-size:26px;color:var(--text);font-weight:700;}
+.vac-hero{
+  margin:0 20px 16px;
+  background:linear-gradient(135deg,#0a2a1a,#143d22);
+  border:1px solid var(--border2);border-radius:20px;padding:24px;
+  text-align:center;position:relative;overflow:hidden;
+}
+.vac-hero-emoji{font-size:48px;margin-bottom:12px;display:block;animation:floatLeaf 3s ease-in-out infinite;}
+.vac-hero h3{font-family:'Playfair Display',serif;font-size:20px;color:var(--text);margin-bottom:8px;}
+.vac-hero p{font-size:13px;color:var(--text2);margin-bottom:20px;}
+.vac-toggle{
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(0,0,0,0.3);border-radius:12px;padding:14px 16px;margin-bottom:12px;
+}
+.vac-toggle-label h4{font-size:14px;font-weight:700;color:var(--text);}
+.vac-toggle-label p{font-size:11px;color:var(--text2);margin-top:2px;}
+.toggle-sw{
+  width:48px;height:26px;border-radius:13px;background:var(--surface2);
+  position:relative;cursor:pointer;transition:background 0.3s;flex-shrink:0;
+}
+.toggle-sw.on{background:var(--green);}
+.toggle-knob{
+  position:absolute;top:3px;left:3px;
+  width:20px;height:20px;border-radius:50%;background:white;
+  transition:transform 0.3s;box-shadow:0 2px 6px rgba(0,0,0,0.3);
+}
+.toggle-sw.on .toggle-knob{transform:translateX(22px);}
+.days-selector{margin:0 20px 16px;}
+.days-label{font-size:13px;color:var(--text2);margin-bottom:10px;font-weight:600;}
+.days-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+.day-btn{
+  aspect-ratio:1;border-radius:10px;border:1px solid var(--border);
+  background:var(--card);font-size:12px;font-weight:700;color:var(--text2);
+  cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;
+  font-family:'Nunito',sans-serif;
+}
+.day-btn.selected{background:var(--green);color:var(--dark);border-color:var(--green);}
+.day-btn:active{transform:scale(0.9);}
+.vac-schedule{margin:0 20px 16px;}
+.vac-sch-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:14px 16px;margin-bottom:8px;
+  display:flex;align-items:center;gap:12px;
+}
+.vac-sch-icon{font-size:20px;}
+.vac-sch-info h4{font-size:13px;font-weight:700;color:var(--text);}
+.vac-sch-info p{font-size:11px;color:var(--text2);margin-top:2px;}
+.vac-sch-val{margin-left:auto;font-size:13px;font-weight:700;color:var(--green);}
+.vac-activate{
+  margin:0 20px 20px;width:calc(100% - 40px);
+  padding:16px;border-radius:16px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--green),var(--green2));
+  color:var(--dark);font-size:15px;font-weight:700;font-family:'Nunito',sans-serif;
+  box-shadow:var(--glow);transition:all 0.2s;
+}
+.vac-activate:active{transform:scale(0.97);}
+
+/* ═══════════ BOTANIST SCREEN ═══════════ */
+.bot-header{padding:20px 20px 12px;}
+.bot-header h2{font-family:'Playfair Display',serif;font-size:26px;color:var(--text);font-weight:700;}
+.bot-header p{font-size:13px;color:var(--text2);margin-top:4px;}
+.ai-chat{display:flex;flex-direction:column;gap:12px;padding:0 20px 16px;}
+.msg{display:flex;gap:10px;align-items:flex-start;}
+.msg.user{flex-direction:row-reverse;}
+.msg-avatar{
+  width:32px;height:32px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+}
+.msg-avatar.bot{background:linear-gradient(135deg,var(--green3),var(--green));box-shadow:0 0 12px rgba(29,185,84,0.3);}
+.msg-avatar.user{background:var(--surface2);}
+.msg-bubble{
+  padding:12px 14px;border-radius:16px;max-width:240px;
+  font-size:13px;line-height:1.5;
+}
+.msg-bubble.bot{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:4px 16px 16px 16px;}
+.msg-bubble.user{background:var(--green);color:var(--dark);font-weight:600;border-radius:16px 4px 16px 16px;}
+.scan-card{
+  margin:0 20px 16px;background:linear-gradient(135deg,rgba(29,185,84,0.06),rgba(13,122,53,0.1));
+  border:1px solid var(--border2);border-radius:18px;padding:20px;text-align:center;
+  cursor:pointer;transition:all 0.2s;
+}
+.scan-card:active{transform:scale(0.97);}
+.scan-icon{font-size:40px;margin-bottom:10px;display:block;animation:floatLeaf 3s ease-in-out infinite;}
+.scan-card h3{font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.scan-card p{font-size:12px;color:var(--text2);}
+.scan-btn{
+  display:inline-block;margin-top:14px;padding:10px 24px;border-radius:50px;
+  background:var(--green);color:var(--dark);font-size:13px;font-weight:700;
+  box-shadow:0 0 16px rgba(29,185,84,0.3);
+}
+.suggestions{padding:0 20px;}
+.suggestion-title{font-size:13px;font-weight:700;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.05em;}
+.suggestion-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{
+  padding:8px 14px;border-radius:50px;border:1px solid var(--border);
+  background:var(--card);font-size:12px;font-weight:600;color:var(--text2);
+  cursor:pointer;transition:all 0.2s;
+}
+.chip:active{background:var(--surface);transform:scale(0.95);}
+.chat-input-bar{
+  padding:12px 20px 4px;display:flex;gap:8px;align-items:center;
+  border-top:1px solid var(--border);background:var(--dark);
+}
+.chat-input{
+  flex:1;background:var(--card);border:1px solid var(--border);border-radius:50px;
+  padding:10px 16px;font-size:13px;color:var(--text);font-family:'Nunito',sans-serif;
+  outline:none;
+}
+.chat-input::placeholder{color:var(--text3);}
+.chat-send{
+  width:38px;height:38px;border-radius:50%;background:var(--green);border:none;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 0 12px rgba(29,185,84,0.3);flex-shrink:0;transition:all 0.2s;
+}
+.chat-send:active{transform:scale(0.9);}
+
+/* ═══════════ PROFILE SCREEN ═══════════ */
+.profile-header{padding:20px 20px 0;text-align:center;}
+.profile-avatar{
+  width:80px;height:80px;border-radius:50%;
+  background:linear-gradient(135deg,var(--green3),var(--green));
+  margin:0 auto 12px;display:flex;align-items:center;justify-content:center;
+  font-size:32px;box-shadow:0 0 24px rgba(29,185,84,0.3);
+}
+.profile-name{font-family:'Playfair Display',serif;font-size:22px;color:var(--text);font-weight:700;}
+.profile-sub{font-size:13px;color:var(--text2);margin-top:4px;}
+.profile-stats{display:flex;gap:0;margin:20px 20px 0;background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+.profile-stat{flex:1;padding:16px;text-align:center;border-right:1px solid var(--border);}
+.profile-stat:last-child{border-right:none;}
+.profile-stat-val{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--green);}
+.profile-stat-label{font-size:11px;color:var(--text2);margin-top:2px;}
+.plan-card{
+  margin:16px 20px;background:linear-gradient(135deg,rgba(29,185,84,0.08),rgba(13,122,53,0.12));
+  border:1px solid var(--border2);border-radius:18px;padding:18px;
+}
+.plan-badge{display:inline-flex;align-items:center;gap:6px;background:var(--green);color:var(--dark);padding:4px 12px;border-radius:50px;font-size:11px;font-weight:700;margin-bottom:10px;}
+.plan-name{font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.plan-desc{font-size:12px;color:var(--text2);margin-bottom:14px;}
+.plan-renew{font-size:11px;color:var(--text3);}
+.settings-list{padding:0 20px;}
+.setting-item{
+  display:flex;align-items:center;gap:12px;padding:14px 0;
+  border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer;transition:all 0.2s;
+}
+.setting-item:last-child{border-bottom:none;}
+.setting-item:active{opacity:0.7;}
+.setting-icon{width:36px;height:36px;border-radius:10px;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.setting-label{font-size:14px;font-weight:600;color:var(--text);flex:1;}
+.setting-arrow{color:var(--text3);font-size:18px;}
+.setting-val{font-size:12px;color:var(--green);font-weight:600;}
+
+/* PLANT DETAIL OVERLAY */
+.plant-detail{
+  position:absolute;inset:0;background:var(--dark);z-index:50;
+  transform:translateY(100%);transition:transform 0.4s cubic-bezier(0.23,1,0.32,1);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.plant-detail.open{transform:translateY(0);}
+.pd-hero{
+  height:220px;background:linear-gradient(135deg,#0d3320,#1a5c35);
+  display:flex;align-items:center;justify-content:center;
+  font-size:80px;position:relative;flex-shrink:0;
+}
+.pd-back{
+  position:absolute;top:16px;left:16px;
+  width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,0.4);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  font-size:18px;color:white;
+}
+.pd-content{flex:1;overflow-y:auto;padding:20px;}
+.pd-name{font-family:'Playfair Display',serif;font-size:24px;color:var(--text);font-weight:700;}
+.pd-species{font-size:13px;color:var(--text2);font-style:italic;margin-top:2px;}
+.pd-metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0;}
+.pd-metric{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center;}
+.pd-metric-icon{font-size:18px;margin-bottom:4px;}
+.pd-metric-val{font-size:16px;font-weight:700;color:var(--green);}
+.pd-metric-label{font-size:10px;color:var(--text2);margin-top:2px;}
+.pd-section{margin-bottom:16px;}
+.pd-section h4{font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;}
+.water-btn{
+  width:100%;padding:16px;border-radius:16px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--green),var(--green2));
+  color:var(--dark);font-size:15px;font-weight:700;font-family:'Nunito',sans-serif;
+  box-shadow:var(--glow);transition:all 0.2s;
+}
+.water-btn:active{transform:scale(0.97);}
+
+/* SPLASH */
+.splash{
+  position:absolute;inset:0;background:var(--dark);z-index:100;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity 0.5s ease;
+}
+.splash-logo{font-size:72px;margin-bottom:16px;animation:floatLeaf 2s ease-in-out infinite;}
+.splash-name{font-family:'Playfair Display',serif;font-size:28px;color:var(--green);font-weight:700;text-shadow:0 0 20px rgba(29,185,84,0.5);}
+.splash-tagline{font-size:13px;color:var(--text2);margin-top:8px;}
+.splash-bar{width:120px;height:3px;background:var(--surface2);border-radius:50px;margin-top:32px;overflow:hidden;}
+.splash-progress{height:100%;width:0;background:var(--green);border-radius:50px;animation:loadBar 2s ease forwards;}
+
+/* ANIMATIONS */
+@keyframes floatLeaf{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-10px) rotate(3deg);}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.6;transform:scale(0.9);}}
+@keyframes loadBar{0%{width:0;}100%{width:100%;}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+.slide-up{animation:slideUp 0.4s ease both;}
+
+/* Spacing helpers */
+.spacer-sm{height:8px;}
+.spacer{height:16px;}
+.spacer-lg{height:24px;}
+</style>
+</head>
+<body>
+
+<div class="phone-wrap">
+<div class="phone">
+  <div class="notch"></div>
+
+  <!-- SPLASH -->
+  <div class="splash" id="splash">
+    <div class="splash-logo">🌿</div>
+    <div class="splash-name">GreenLeaf</div>
+    <div class="splash-tagline">Your Digital Plant Parent</div>
+    <div class="splash-bar"><div class="splash-progress"></div></div>
+  </div>
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <div class="status-time">9:41</div>
+    <div class="status-icons">
+      <svg viewBox="0 0 24 24"><path d="M1 6l11 11L23 6"/></svg>
+      <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="2"/><path d="M22 11h2v3h-2z"/></svg>
+    </div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div class="screen active" id="screen-home">
+    <div class="scroll-content">
+      <div class="home-header" style="position:relative;">
+        <div class="home-greeting">Good Morning 🌤️</div>
+        <div class="home-name">Shivam <span>Desai</span></div>
+        <div class="notif-btn" id="notif-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <div class="notif-dot"></div>
+        </div>
+      </div>
+      <div class="spacer-sm"></div>
+
+      <!-- Hero card -->
+      <div class="hero-card" onclick="switchScreen('dashboard')">
+        <div class="hero-status"><div class="hero-pulse"></div>All Systems Normal</div>
+        <h2>Garden Health</h2>
+        <p>3 plants need attention today</p>
+        <div class="hero-metrics">
+          <div class="hero-metric"><div class="hero-metric-val">92%</div><div class="hero-metric-label">Overall</div></div>
+          <div class="hero-metric"><div class="hero-metric-val">65%</div><div class="hero-metric-label">Moisture</div></div>
+          <div class="hero-metric"><div class="hero-metric-val">28°C</div><div class="hero-metric-label">Temp</div></div>
+        </div>
+        <div class="hero-card-leaf">🌿</div>
+      </div>
+
+      <!-- Alert -->
+      <div class="alert-card slide-up" onclick="switchScreen('botanist')">
+        <div class="alert-icon">💧</div>
+        <div class="alert-text">
+          <h4>Peace Lily needs water</h4>
+          <p>Soil moisture at 28% · Water in 2 hrs</p>
+        </div>
+        <div class="alert-arrow">›</div>
+      </div>
+      <div class="spacer"></div>
+
+      <!-- Quick actions -->
+      <div class="section-title-row">
+        <h3>Quick Actions</h3>
+      </div>
+      <div class="quick-actions">
+        <div class="qa-btn" onclick="switchScreen('vacation')"><div class="qa-icon">✈️</div><div class="qa-label">Vacation</div></div>
+        <div class="qa-btn" onclick="switchScreen('botanist')"><div class="qa-icon">🤖</div><div class="qa-label">AI Botanist</div></div>
+        <div class="qa-btn" onclick="switchScreen('dashboard')"><div class="qa-icon">📊</div><div class="qa-label">Dashboard</div></div>
+        <div class="qa-btn" onclick="switchScreen('plants')"><div class="qa-icon">➕</div><div class="qa-label">Add Plant</div></div>
+        <div class="qa-btn"><div class="qa-icon">🧪</div><div class="qa-label">Nutrients</div></div>
+      </div>
+      <div class="spacer"></div>
+
+      <!-- My plants -->
+      <div class="section-title-row">
+        <h3>My Plants</h3>
+        <div class="see-all" onclick="switchScreen('plants')">See All</div>
+      </div>
+      <div class="plants-row">
+        <div class="plant-mini" onclick="openPlantDetail('monstera')">
+          <span class="plant-mini-emoji">🌿</span>
+          <div class="plant-mini-name">Monstera</div>
+          <div class="plant-mini-type">Tropical</div>
+          <div class="plant-mini-bar"><div class="plant-mini-fill" style="width:88%"></div></div>
+        </div>
+        <div class="plant-mini" onclick="openPlantDetail('lily')">
+          <span class="plant-mini-emoji">🌸</span>
+          <div class="plant-mini-name">Peace Lily</div>
+          <div class="plant-mini-type">Indoor</div>
+          <div class="plant-mini-bar"><div class="plant-mini-fill" style="width:42%;background:linear-gradient(to right,#d97706,#f59e0b)"></div></div>
+        </div>
+        <div class="plant-mini" onclick="openPlantDetail('tulsi')">
+          <span class="plant-mini-emoji">🌱</span>
+          <div class="plant-mini-name">Tulsi</div>
+          <div class="plant-mini-type">Medicinal</div>
+          <div class="plant-mini-bar"><div class="plant-mini-fill" style="width:95%"></div></div>
+        </div>
+        <div class="plant-mini" onclick="openPlantDetail('mint')">
+          <span class="plant-mini-emoji">🌿</span>
+          <div class="plant-mini-name">Mint</div>
+          <div class="plant-mini-type">Herb</div>
+          <div class="plant-mini-bar"><div class="plant-mini-fill" style="width:72%"></div></div>
+        </div>
+      </div>
+      <div class="spacer-lg"></div>
+    </div>
+  </div>
+
+  <!-- MY PLANTS SCREEN -->
+  <div class="screen" id="screen-plants">
+    <div class="plants-header">
+      <h2>My Plants</h2>
+      <p>6 plants · All doing well</p>
+    </div>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search plants..." id="plant-search">
+    </div>
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="filterTab(this)">All</button>
+      <button class="filter-tab" onclick="filterTab(this)">Indoor</button>
+      <button class="filter-tab" onclick="filterTab(this)">Herbs</button>
+      <button class="filter-tab" onclick="filterTab(this)">Tropical</button>
+      <button class="filter-tab" onclick="filterTab(this)">Medicinal</button>
+    </div>
+    <div class="scroll-content">
+      <div class="plant-list">
+        <div class="plant-card" onclick="openPlantDetail('monstera')">
+          <div class="plant-avatar">🌿</div>
+          <div class="plant-info">
+            <div class="plant-name">Monstera Deliciosa</div>
+            <div class="plant-species">Araceae family · Tropical</div>
+            <div class="plant-stats">
+              <div class="plant-stat"><div class="stat-dot" style="background:var(--green)"></div>Moisture 88%</div>
+              <div class="plant-stat"><div class="stat-dot" style="background:#60a5fa"></div>28°C</div>
+            </div>
+          </div>
+          <div class="plant-health"><div class="health-score">92</div><div class="health-label">Health</div></div>
+        </div>
+        <div class="plant-card" onclick="openPlantDetail('lily')">
+          <div class="plant-avatar">🌸</div>
+          <div class="plant-info">
+            <div class="plant-name">Peace Lily</div>
+            <div class="plant-species">Spathiphyllum · Indoor</div>
+            <div class="plant-stats">
+              <div class="plant-stat"><div class="stat-dot" style="background:#f59e0b"></div>Moisture 28%</div>
+              <div class="plant-stat"><div class="stat-dot" style="background:#60a5fa"></div>26°C</div>
+            </div>
+          </div>
+          <div class="plant-health"><div class="health-score" style="color:#f59e0b">61</div><div class="health-label">Health</div></div>
+        </div>
+        <div class="plant-card" onclick="openPlantDetail('tulsi')">
+          <div class="plant-avatar">🌱</div>
+          <div class="plant-info">
+            <div class="plant-name">Tulsi (Holy Basil)</div>
+            <div class="plant-species">Ocimum tenuiflorum · Medicinal</div>
+            <div class="plant-stats">
+              <div class="plant-stat"><div class="stat-dot" style="background:var(--green)"></div>Moisture 95%</div>
+              <div class="plant-stat"><div class="stat-dot" style="background:#60a5fa"></div>30°C</div>
+            </div>
+          </div>
+          <div class="plant-health"><div class="health-score">98</div><div class="health-label">Health</div></div>
+        </div>
+        <div class="plant-card" onclick="openPlantDetail('mint')">
+          <div class="plant-avatar">🌿</div>
+          <div class="plant-info">
+            <div class="plant-name">Spearmint</div>
+            <div class="plant-species">Mentha spicata · Herb</div>
+            <div class="plant-stats">
+              <div class="plant-stat"><div class="stat-dot" style="background:var(--green)"></div>Moisture 72%</div>
+              <div class="plant-stat"><div class="stat-dot" style="background:#60a5fa"></div>27°C</div>
+            </div>
+          </div>
+          <div class="plant-health"><div class="health-score">85</div><div class="health-label">Health</div></div>
+        </div>
+        <div class="plant-card">
+          <div class="plant-avatar">🌶️</div>
+          <div class="plant-info">
+            <div class="plant-name">Red Chilli</div>
+            <div class="plant-species">Capsicum annuum · Vegetable</div>
+            <div class="plant-stats">
+              <div class="plant-stat"><div class="stat-dot" style="background:var(--green)"></div>Moisture 80%</div>
+              <div class="plant-stat"><div class="stat-dot" style="background:#60a5fa"></div>31°C</div>
+            </div>
+          </div>
+          <div class="plant-health"><div class="health-score">89</div><div class="health-label">Health</div></div>
+        </div>
+        <div class="plant-card">
+          <div class="plant-avatar">🌻</div>
+          <div class="plant-info">
+            <div class="plant-name">Sunflower</div>
+            <div class="plant-species">Helianthus annuus · Flowering</div>
+            <div class="plant-stats">
+              <div class="plant-stat"><div class="stat-dot" style="background:var(--green)"></div>Moisture 68%</div>
+              <div class="plant-stat"><div class="stat-dot" style="background:#60a5fa"></div>32°C</div>
+            </div>
+          </div>
+          <div class="plant-health"><div class="health-score">76</div><div class="health-label">Health</div></div>
+        </div>
+      </div>
+    </div>
+    <button class="fab" onclick="showAddPlantToast()">+</button>
+  </div>
+
+  <!-- DASHBOARD SCREEN -->
+  <div class="screen" id="screen-dashboard">
+    <div class="scroll-content">
+      <div class="dash-header">
+        <h2>Soil Dashboard</h2>
+        <p>Live readings · Updated 2 min ago</p>
+      </div>
+      <div class="sensor-grid">
+        <div class="sensor-card">
+          <div class="sensor-icon">💧</div>
+          <div class="sensor-label">Moisture</div>
+          <div class="sensor-val good">65<span class="sensor-unit">%</span></div>
+          <div class="sensor-status good">● Optimal</div>
+          <div class="sensor-bar"><div class="sensor-fill good" style="width:65%"></div></div>
+        </div>
+        <div class="sensor-card">
+          <div class="sensor-icon">🌡️</div>
+          <div class="sensor-label">Temperature</div>
+          <div class="sensor-val warn">34<span class="sensor-unit">°C</span></div>
+          <div class="sensor-status warn">⚠ High</div>
+          <div class="sensor-bar"><div class="sensor-fill warn" style="width:80%"></div></div>
+        </div>
+        <div class="sensor-card">
+          <div class="sensor-icon">☀️</div>
+          <div class="sensor-label">Light</div>
+          <div class="sensor-val good">820<span class="sensor-unit">lux</span></div>
+          <div class="sensor-status good">● Bright</div>
+          <div class="sensor-bar"><div class="sensor-fill good" style="width:75%"></div></div>
+        </div>
+        <div class="sensor-card">
+          <div class="sensor-icon">🧪</div>
+          <div class="sensor-label">Nutrient (N)</div>
+          <div class="sensor-val low">12<span class="sensor-unit">%</span></div>
+          <div class="sensor-status low">● Low</div>
+          <div class="sensor-bar"><div class="sensor-fill low" style="width:12%"></div></div>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">Moisture History</div>
+          <div class="chart-period">
+            <button class="cp-btn active" onclick="setPeriod(this)">7D</button>
+            <button class="cp-btn" onclick="setPeriod(this)">14D</button>
+            <button class="cp-btn" onclick="setPeriod(this)">30D</button>
+          </div>
+        </div>
+        <div class="mini-chart" id="mini-chart">
+          <div class="mc-bar inactive-bar" style="height:55%"></div>
+          <div class="mc-bar inactive-bar" style="height:70%"></div>
+          <div class="mc-bar inactive-bar" style="height:40%"></div>
+          <div class="mc-bar inactive-bar" style="height:65%"></div>
+          <div class="mc-bar inactive-bar" style="height:75%"></div>
+          <div class="mc-bar inactive-bar" style="height:50%"></div>
+          <div class="mc-bar active-bar" style="height:65%"></div>
+        </div>
+      </div>
+
+      <!-- Health rings -->
+      <div class="section-title-row">
+        <h3>Plant Health</h3>
+        <div class="see-all">View All</div>
+      </div>
+      <div class="health-rings">
+        <div class="health-ring-card">
+          <div class="ring-container">
+            <svg class="ring-svg" width="60" height="60" viewBox="0 0 60 60">
+              <circle class="ring-bg" cx="30" cy="30" r="25"/>
+              <circle class="ring-fill" cx="30" cy="30" r="25" stroke="var(--green)" stroke-dasharray="157" stroke-dashoffset="19"/>
+            </svg>
+            <div class="ring-label">92</div>
+          </div>
+          <div class="ring-name">Monstera</div>
+        </div>
+        <div class="health-ring-card">
+          <div class="ring-container">
+            <svg class="ring-svg" width="60" height="60" viewBox="0 0 60 60">
+              <circle class="ring-bg" cx="30" cy="30" r="25"/>
+              <circle class="ring-fill" cx="30" cy="30" r="25" stroke="#f59e0b" stroke-dasharray="157" stroke-dashoffset="61"/>
+            </svg>
+            <div class="ring-label" style="color:#f59e0b">61</div>
+          </div>
+          <div class="ring-name">Peace Lily</div>
+        </div>
+        <div class="health-ring-card">
+          <div class="ring-container">
+            <svg class="ring-svg" width="60" height="60" viewBox="0 0 60 60">
+              <circle class="ring-bg" cx="30" cy="30" r="25"/>
+              <circle class="ring-fill" cx="30" cy="30" r="25" stroke="var(--green)" stroke-dasharray="157" stroke-dashoffset="3"/>
+            </svg>
+            <div class="ring-label">98</div>
+          </div>
+          <div class="ring-name">Tulsi</div>
+        </div>
+        <div class="health-ring-card">
+          <div class="ring-container">
+            <svg class="ring-svg" width="60" height="60" viewBox="0 0 60 60">
+              <circle class="ring-bg" cx="30" cy="30" r="25"/>
+              <circle class="ring-fill" cx="30" cy="30" r="25" stroke="var(--green)" stroke-dasharray="157" stroke-dashoffset="24"/>
+            </svg>
+            <div class="ring-label">85</div>
+          </div>
+          <div class="ring-name">Mint</div>
+        </div>
+      </div>
+      <div class="spacer-lg"></div>
+    </div>
+  </div>
+
+  <!-- VACATION SCREEN -->
+  <div class="screen" id="screen-vacation">
+    <div class="scroll-content">
+      <div class="vac-header">
+        <h2>Vacation Mode ✈️</h2>
+      </div>
+      <div class="vac-hero">
+        <span class="vac-hero-emoji">🏖️</span>
+        <h3>Going Somewhere?</h3>
+        <p>GreenLeaf keeps your plants alive for up to 21 days automatically.</p>
+        <div class="vac-toggle" id="vac-toggle" onclick="toggleVacation()">
+          <div class="vac-toggle-label">
+            <h4>Vacation Mode</h4>
+            <p id="vac-status-text">Currently off · Plants on normal schedule</p>
+          </div>
+          <div class="toggle-sw" id="vac-switch"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <div class="days-selector">
+        <div class="days-label">Select Duration (days)</div>
+        <div class="days-grid" id="days-grid">
+          <div class="day-btn" onclick="selectDay(this)">3</div>
+          <div class="day-btn" onclick="selectDay(this)">5</div>
+          <div class="day-btn" onclick="selectDay(this)">7</div>
+          <div class="day-btn selected" onclick="selectDay(this)">10</div>
+          <div class="day-btn" onclick="selectDay(this)">14</div>
+          <div class="day-btn" onclick="selectDay(this)">18</div>
+          <div class="day-btn" onclick="selectDay(this)">21</div>
+        </div>
+      </div>
+
+      <div class="section-title-row">
+        <h3>Vacation Schedule</h3>
+      </div>
+      <div class="vac-schedule">
+        <div class="vac-sch-card">
+          <div class="vac-sch-icon">💧</div>
+          <div class="vac-sch-info"><h4>Watering Frequency</h4><p>Auto-adjusted by soil sensor</p></div>
+          <div class="vac-sch-val">Every 3 days</div>
+        </div>
+        <div class="vac-sch-card">
+          <div class="vac-sch-icon">🌊</div>
+          <div class="vac-sch-info"><h4>Water Per Cycle</h4><p>Rationed for 10 day trip</p></div>
+          <div class="vac-sch-val">120 ml</div>
+        </div>
+        <div class="vac-sch-card">
+          <div class="vac-sch-icon">🔔</div>
+          <div class="vac-sch-info"><h4>Emergency Alerts</h4><p>Push notification if critical</p></div>
+          <div class="vac-sch-val">Enabled</div>
+        </div>
+        <div class="vac-sch-card">
+          <div class="vac-sch-icon">🪣</div>
+          <div class="vac-sch-info"><h4>Reservoir Level</h4><p>Current water tank</p></div>
+          <div class="vac-sch-val" style="color:#f59e0b">68%</div>
+        </div>
+      </div>
+      <button class="vac-activate" onclick="activateVacation()">🌴 Activate Vacation Mode</button>
+    </div>
+  </div>
+
+  <!-- BOTANIST AI SCREEN -->
+  <div class="screen" id="screen-botanist" style="display:none;flex-direction:column;">
+    <div class="scroll-content" id="chat-scroll">
+      <div class="bot-header">
+        <h2>AI Botanist 🤖</h2>
+        <p>Powered by GreenLeaf plant intelligence</p>
+      </div>
+
+      <div class="scan-card">
+        <span class="scan-icon">📸</span>
+        <h3>Scan Your Plant</h3>
+        <p>Point camera at any plant for instant diagnosis and care advice</p>
+        <div class="scan-btn" onclick="showScanResult()">📷 Scan Now</div>
+      </div>
+
+      <div class="spacer"></div>
+      <div class="ai-chat" id="chat-messages">
+        <div class="msg">
+          <div class="msg-avatar bot">🌿</div>
+          <div class="msg-bubble bot">Hi Shivam! I'm your AI Botanist. I can diagnose plant issues, suggest care routines, and answer any gardening question. How can I help today?</div>
+        </div>
+        <div class="msg user">
+          <div class="msg-avatar user">😊</div>
+          <div class="msg-bubble user">My Peace Lily leaves are turning yellow</div>
+        </div>
+        <div class="msg">
+          <div class="msg-avatar bot">🌿</div>
+          <div class="msg-bubble bot">Yellow leaves on Peace Lily usually indicate overwatering or low light. Your soil sensor shows 28% moisture — that's actually low! Try watering today and move it 1–2 feet closer to your window. 🌸</div>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <div class="suggestions">
+        <div class="suggestion-title">Quick Questions</div>
+        <div class="suggestion-chips">
+          <div class="chip" onclick="sendQuickMsg(this)">Why are leaves drooping?</div>
+          <div class="chip" onclick="sendQuickMsg(this)">Best plants for my balcony?</div>
+          <div class="chip" onclick="sendQuickMsg(this)">When to add fertilizer?</div>
+          <div class="chip" onclick="sendQuickMsg(this)">Pest prevention tips?</div>
+        </div>
+      </div>
+      <div class="spacer-lg"></div>
+    </div>
+    <div class="chat-input-bar">
+      <input class="chat-input" type="text" placeholder="Ask about your plants..." id="chat-input">
+      <button class="chat-send" onclick="sendChat()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--dark)" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- PROFILE SCREEN -->
+  <div class="screen" id="screen-profile">
+    <div class="scroll-content">
+      <div class="profile-header">
+        <div class="profile-avatar">🌿</div>
+        <div class="profile-name">Shivam Desai</div>
+        <div class="profile-sub">Member since Jan 2025 · Vadodara</div>
+      </div>
+      <div class="profile-stats">
+        <div class="profile-stat"><div class="profile-stat-val">6</div><div class="profile-stat-label">Plants</div></div>
+        <div class="profile-stat"><div class="profile-stat-val">92%</div><div class="profile-stat-label">Avg Health</div></div>
+        <div class="profile-stat"><div class="profile-stat-val">47</div><div class="profile-stat-label">Days Active</div></div>
+      </div>
+      <div class="plan-card">
+        <div class="plan-badge">⭐ Pro Plan</div>
+        <div class="plan-name">GreenLeaf Pro — ₹11,999</div>
+        <div class="plan-desc">6 sensor nodes · White-glove install · Monthly nutrient box</div>
+        <div class="plan-renew">Nutrient box renews on Jun 15, 2025 · ₹599</div>
+      </div>
+      <div class="settings-list">
+        <div class="setting-item"><div class="setting-icon">🔔</div><div class="setting-label">Notifications</div><div class="setting-val">On</div><div class="setting-arrow">›</div></div>
+        <div class="setting-item"><div class="setting-icon">🌡️</div><div class="setting-label">Temperature Unit</div><div class="setting-val">°C</div><div class="setting-arrow">›</div></div>
+        <div class="setting-item"><div class="setting-icon">📦</div><div class="setting-label">Subscription Box</div><div class="setting-val">Active</div><div class="setting-arrow">›</div></div>
+        <div class="setting-item"><div class="setting-icon">🏠</div><div class="setting-label">Garden Zones</div><div class="setting-val">3</div><div class="setting-arrow">›</div></div>
+        <div class="setting-item"><div class="setting-icon">🔧</div><div class="setting-label">Device Settings</div><div class="setting-arrow">›</div></div>
+        <div class="setting-item"><div class="setting-icon">❓</div><div class="setting-label">Help & Support</div><div class="setting-arrow">›</div></div>
+        <div class="setting-item"><div class="setting-icon">📋</div><div class="setting-label">Privacy Policy</div><div class="setting-arrow">›</div></div>
+      </div>
+      <div class="spacer-lg"></div>
+    </div>
+  </div>
+
+  <!-- PLANT DETAIL OVERLAY -->
+  <div class="plant-detail" id="plant-detail">
+    <div class="pd-hero" id="pd-hero">
+      <div class="pd-back" onclick="closePlantDetail()">‹</div>
+      <span id="pd-emoji">🌿</span>
+    </div>
+    <div class="pd-content" style="overflow-y:auto;flex:1;">
+      <div id="pd-name" class="pd-name">Monstera Deliciosa</div>
+      <div id="pd-species" class="pd-species">Araceae · Tropical</div>
+      <div class="pd-metrics">
+        <div class="pd-metric"><div class="pd-metric-icon">💧</div><div id="pd-moisture" class="pd-metric-val">88%</div><div class="pd-metric-label">Moisture</div></div>
+        <div class="pd-metric"><div class="pd-metric-icon">🌡️</div><div id="pd-temp" class="pd-metric-val">28°C</div><div class="pd-metric-label">Temp</div></div>
+        <div class="pd-metric"><div class="pd-metric-icon">❤️</div><div id="pd-health" class="pd-metric-val">92</div><div class="pd-metric-label">Health</div></div>
+      </div>
+      <div class="pd-section">
+        <h4>Care Schedule</h4>
+        <div class="vac-sch-card"><div class="vac-sch-icon">💧</div><div class="vac-sch-info"><h4>Next Watering</h4><p>Auto-scheduled by sensor</p></div><div class="vac-sch-val">Tomorrow</div></div>
+        <div style="height:8px"></div>
+        <div class="vac-sch-card"><div class="vac-sch-icon">🧪</div><div class="vac-sch-info"><h4>Next Nutrient Dose</h4><p>Monthly NPK calibrated</p></div><div class="vac-sch-val">Jun 15</div></div>
+      </div>
+      <button class="water-btn" onclick="showWaterToast()">💧 Water Now</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="switchScreen('home')">
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span class="nav-label">Home</span>
+    </div>
+    <div class="nav-item" id="nav-plants" onclick="switchScreen('plants')">
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 22V12M12 12C12 12 8 8 8 5a4 4 0 018 0c0 3-4 7-4 7z"/><path d="M12 12C12 12 16 8 16 5"/></svg>
+      <span class="nav-label">Plants</span>
+    </div>
+    <div class="nav-item" id="nav-dashboard" onclick="switchScreen('dashboard')">
+      <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span class="nav-label">Dashboard</span>
+    </div>
+    <div class="nav-item" id="nav-botanist" onclick="switchScreen('botanist')">
+      <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+      <span class="nav-label">Botanist</span>
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="switchScreen('profile')">
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="nav-label">Profile</span>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" style="position:absolute;bottom:90px;left:20px;right:20px;background:var(--green);color:var(--dark);padding:14px 18px;border-radius:14px;font-size:13px;font-weight:700;text-align:center;transform:translateY(20px);opacity:0;transition:all 0.3s;z-index:200;pointer-events:none;"></div>
+
+</div><!-- end phone -->
+</div><!-- end phone-wrap -->
+
+<script>
+// SPLASH
+setTimeout(()=>{
+  const s=document.getElementById('splash');
+  s.style.opacity='0';
+  setTimeout(()=>s.style.display='none',500);
+},2200);
+
+// SCREEN SWITCHING
+function switchScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const scr=document.getElementById('screen-'+name);
+  if(scr){scr.classList.add('active');scr.style.display='flex';}
+  const nav=document.getElementById('nav-'+name);
+  if(nav)nav.classList.add('active');
+  // scroll to top
+  const sc=scr&&scr.querySelector('.scroll-content');
+  if(sc)sc.scrollTop=0;
+}
+
+// PLANT DETAIL
+const plantData={
+  monstera:{emoji:'🌿',name:'Monstera Deliciosa',species:'Araceae · Tropical',moisture:'88%',temp:'28°C',health:'92',bg:'linear-gradient(135deg,#0d3320,#1a5c35)'},
+  lily:{emoji:'🌸',name:'Peace Lily',species:'Spathiphyllum · Indoor',moisture:'28%',temp:'26°C',health:'61',bg:'linear-gradient(135deg,#1a1030,#2d1060)'},
+  tulsi:{emoji:'🌱',name:'Tulsi (Holy Basil)',species:'Ocimum tenuiflorum · Medicinal',moisture:'95%',temp:'30°C',health:'98',bg:'linear-gradient(135deg,#0d2a15,#1a5c30)'},
+  mint:{emoji:'🌿',name:'Spearmint',species:'Mentha spicata · Herb',moisture:'72%',temp:'27°C',health:'85',bg:'linear-gradient(135deg,#0a2020,#154040)'},
+};
+function openPlantDetail(id){
+  const d=plantData[id];if(!d)return;
+  document.getElementById('pd-emoji').textContent=d.emoji;
+  document.getElementById('pd-name').textContent=d.name;
+  document.getElementById('pd-species').textContent=d.species;
+  document.getElementById('pd-moisture').textContent=d.moisture;
+  document.getElementById('pd-temp').textContent=d.temp;
+  document.getElementById('pd-health').textContent=d.health;
+  document.getElementById('pd-hero').style.background=d.bg;
+  document.getElementById('plant-detail').classList.add('open');
+}
+function closePlantDetail(){document.getElementById('plant-detail').classList.remove('open');}
+
+// VACATION
+let vacOn=false;
+function toggleVacation(){
+  vacOn=!vacOn;
+  document.getElementById('vac-switch').classList.toggle('on',vacOn);
+  document.getElementById('vac-status-text').textContent=vacOn?'Active · Rationed watering enabled':'Currently off · Plants on normal schedule';
+}
+function selectDay(el){
+  document.querySelectorAll('.day-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function activateVacation(){
+  const days=document.querySelector('.day-btn.selected').textContent;
+  if(!vacOn){vacOn=true;document.getElementById('vac-switch').classList.add('on');}
+  showToast('✈️ Vacation Mode ON · '+days+' days scheduled!');
+}
+
+// FILTER TABS
+function filterTab(el){
+  document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// CHART PERIOD
+function setPeriod(el){
+  document.querySelectorAll('.cp-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  // shuffle bars
+  document.querySelectorAll('.mc-bar').forEach(b=>{
+    b.style.height=Math.round(30+Math.random()*60)+'%';
+  });
+}
+
+// CHAT
+const chatResponses=[
+  "Great question! 🌿 Based on your sensor data, I recommend watering every 3 days and ensuring 4–6 hours of indirect sunlight.",
+  "Yellow leaves often indicate overwatering or nutrient deficiency. Your NPK levels look low — I'll add fertilizer to your next subscription box!",
+  "For your balcony in Vadodara, I recommend Tulsi, Mogra, Curry Leaf, and Money Plant — all thrive in Gujarat's climate! 🌱",
+  "Neem oil spray works best for organic pest prevention. Apply every 14 days in the evening for best results.",
+  "Your Monstera is doing great! 🌿 Health score 92/100. Keep up the current watering schedule and it'll thrive.",
+];
+let chatIdx=0;
+function sendChat(){
+  const inp=document.getElementById('chat-input');
+  const msg=inp.value.trim();if(!msg)return;
+  addMsg(msg,'user');inp.value='';
+  setTimeout(()=>addMsg(chatResponses[chatIdx%chatResponses.length],'bot'),800);
+  chatIdx++;
+}
+function sendQuickMsg(el){
+  addMsg(el.textContent,'user');
+  setTimeout(()=>addMsg(chatResponses[chatIdx%chatResponses.length],'bot'),800);
+  chatIdx++;
+}
+function addMsg(text,type){
+  const c=document.getElementById('chat-messages');
+  const div=document.createElement('div');
+  div.className='msg '+(type==='user'?'user':'');
+  div.innerHTML=`<div class="msg-avatar ${type}">${type==='bot'?'🌿':'😊'}</div><div class="msg-bubble ${type}">${text}</div>`;
+  c.appendChild(div);
+  const cs=document.getElementById('chat-scroll');
+  setTimeout(()=>cs.scrollTop=cs.scrollHeight,100);
+}
+function showScanResult(){
+  setTimeout(()=>addMsg('📸 Scanning your plant... Detected: Monstera Deliciosa. Health: 92/100. No diseases found! Soil moisture is optimal. 🌿','bot'),600);
+  const cs=document.getElementById('chat-scroll');
+  setTimeout(()=>cs.scrollTop=cs.scrollHeight,800);
+}
+
+// TOAST
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.opacity='1';t.style.transform='translateY(0)';
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(20px)';},2800);
+}
+function showWaterToast(){showToast('💧 Watering started · 80ml delivered!');}
+function showAddPlantToast(){showToast('🌱 Add Plant feature coming soon!');}
+
+// Chat enter key
+document.getElementById('chat-input').addEventListener('keypress',e=>{if(e.key==='Enter')sendChat();});
+
+// Time update
+function updateTime(){
+  const now=new Date();
+  const h=now.getHours().toString().padStart(2,'0');
+  const m=now.getMinutes().toString().padStart(2,'0');
+  document.querySelector('.status-time').textContent=h+':'+m;
+}
+updateTime();setInterval(updateTime,30000);
+</script>
+</body>
+</html>
